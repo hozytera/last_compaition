@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đuổi Hình Đoán Chữ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Times New Roman', serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .home-screen {
+            background-image: url('../image_c/home.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            justify-content: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .game-screen {
+            display: none;
+            background-image: url('../image_c/endi.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Vị trí các nút trên màn hình chính */
+        .home-screen .btn {
+            position: absolute;
+        }
+
+        .btn-start {
+            background-color: #1a2a6c;
+            color: white;
+            bottom: 150px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 20px 40px;
+            font-size: 26px;
+        }
+
+        .btn-start:hover {
+            transform: translateX(-50%) translateY(-3px);
+        }
+
+        .btn-guide {
+            background-color: #fdbb2d;
+            color: #1a2a6c;
+            bottom: 40px;
+            right: 40px;
+            padding: 12px 25px;
+            font-size: 16px;
+        }
+
+        .btn-exit {
+            background-color: #b21f1f;
+            color: white;
+            top: 40px;
+            left: 40px;
+            padding: 12px 25px;
+            font-size: 16px;
+        }
+        @media (max-width: 900px) {
+
+            .btn-start {
+                bottom: 100px;
+                padding: 15px 30px;
+                font-size: 22px;
+            }
+            
+            .btn-guide {
+                bottom: 20px;
+                right: 20px;
+            }
+            
+            .btn-exit {
+                top: 20px;
+                left: 20px;
+            }
+        }
+
+        /* Vị trí các nút trên màn hình chơi game */
+        .btn-hint {
+            background-color: #00b4d8;
+            color: white;
+        }
+
+        .btn-clear {
+            background-color: #ff9e00;
+            color: white;
+        }
+
+        .btn-next {
+            background-color: #38b000;
+            color: white;
+        }
+        
+        .btn-back {
+            background-color: #b21f1f;
+            color: white;
+        }
+        
+        .btn-delete {
+            background-color: #e63946;
+            color: white;
+        }
+
+        .game-content {
+            display: flex;
+            width: 100%;
+            height: calc(100% - 100px);
+            gap: 30px;
+            margin-top: 20px;
+            padding: 20px;
+        }
+
+        .image-section {
+            flex: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .game-image {
+            width: 100%;
+            max-width: 600px;
+            height: 400px;
+            border: 5px solid #1a2a6c;
+            border-radius: 15px;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: #1a2a6c;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .game-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .answer-section {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .answer-boxes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .answer-box {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #1a2a6c;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: bold;
+            background-color: white;
+            text-transform: uppercase;
+            cursor: pointer;
+        }
+
+        .answer-box.filled {
+            background-color: #e9ecef;
+        }
+
+        .hint-boxes {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .hint-box {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #00b4d8;
+            border-radius: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #caf0f8;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+        }
+
+        .hint-box:hover {
+            background-color: #90e0ef;
+            transform: scale(1.1);
+        }
+
+        .score-panel {
+            background-color: #1a2a6c;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .game-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+        }
+
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 20px 40px;
+            border-radius: 10px;
+            font-size: 24px;
+            z-index: 1000;
+            display: none;
+        }
+        
+        /* Thêm các nút mới giống trong ảnh */
+        .game-buttons {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .game-buttons .btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            width: 150px;
+        }
+        
+        .game-title {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a2a6c;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 900px) {
+            .game-content {
+                flex-direction: column;
+            }
+            
+            .btn {
+                padding: 12px 24px;
+                font-size: 18px;
+            }
+            
+            .btn-start {
+                padding: 15px 30px;
+                font-size: 22px;
+                width: 200px;
+            }
+            
+            .btn-guide, .btn-exit {
+                padding: 12px 30px;
+                font-size: 18px;
+                width: 180px;
+            }
+            
+            .game-controls {
+                bottom: 10px;
+                gap: 10px;
+            }
+            
+            .game-buttons {
+                position: relative;
+                left: 0;
+                bottom: 0;
+                flex-direction: row;
+                justify-content: center;
+                width: 100%;
+                margin-top: 20px;
+            }
+            
+            .game-title {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-top: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Màn hình chính -->
+        <div class="screen home-screen" id="homeScreen">
+            <button class="btn btn-start" id="startBtn">BẮT ĐẦU</button>
+            <button class="btn btn-guide" id="guideBtn">HƯỚNG DẪN</button>
+            <button class="btn btn-exit" onclick="exitGame()" id="exitBtn">THOÁT</button>
+        </div>
+
+        <!-- Màn hình chơi game -->
+        <div class="screen game-screen" id="gameScreen">
+            <div class="game-title">ĐUỔI HÌNH ĐOÁN CHỮ</div>
+            <div class="score-panel" id="scorePanel">ĐIỂM: 0</div>
+            
+            <div class="game-content">
+                <div class="image-section">
+                    <div class="game-image" id="gameImage">
+                        <!-- Hình ảnh sẽ được hiển thị ở đây -->
+                    </div>
+                    <div class="answer-boxes" id="answerBoxes">
+                        <!-- Các ô đáp án sẽ được tạo ở đây -->
+                    </div>
+                </div>
+                
+                <div class="answer-section">
+                    <div class="hint-boxes" id="hintBoxes">
+                        <!-- Các ô gợi ý sẽ được tạo ở đây -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Các nút điều khiển chính -->
+            <div class="game-controls">
+                <button class="btn btn-hint" id="hintBtn">GỢI Ý</button>
+                <button class="btn btn-clear" id="clearBtn">XÓA HẾT</button>
+                <button class="btn btn-next" id="nextBtn">TIẾP THEO</button>
+                <button class="btn btn-back" id="backBtn">THOÁT</button>
+            </div>
+            
+            <!-- Các nút bổ sung giống trong ảnh -->
+            <div class="game-buttons">
+                <button class="btn btn-delete" id="deleteBtn">XÓA KÝ TỰ</button>
+            </div>
+        </div>
+        
+        <!-- Thông báo -->
+        <div class="message" id="message"></div>
+    </div>
+
+    <script>
+        // Dữ liệu trò chơi 
+        const gameData = {
+            images: [
+                "../image_c/1.jpg",
+                "../image_c/2.jpg",
+                "../image_c/3.jpg",
+                "../image_c/4.jpg",
+                "../image_c/5.jpg",
+                "../image_c/6.jpg",
+                "../image_c/7.jpg",
+                "../image_c/8.jpg",
+                "../image_c/9.jpg",
+                "../image_c/10.jpg",
+                "../image_c/11.jpg",
+                "../image_c/12.jpg",
+                "../image_c/13.jpg",
+                "../image_c/14.jpg",
+                "../image_c/15.jpg",
+                "../image_c/16.jpg",
+                "../image_c/17.jpg",
+                "../image_c/18.jpg",
+                "../image_c/19.jpg",
+                "../image_c/20.jpg",
+                "../image_c/21.jpg",
+                "../image_c/22.jpg",
+                "../image_c/23.jpg",
+                "../image_c/24.jpg",
+                "../image_c/25.jpg",
+                "../image_c/26.jpg",
+                "../image_c/27.jpg",
+                "../image_c/28.jpg",
+                "../image_c/29.jpg",
+                "../image_c/30.jpg",
+                "../image_c/31.jpg",
+                "../image_c/32.jpg",
+                "../image_c/33.jpg",
+                "../image_c/34.jpg",
+                "../image_c/35.jpg",
+                "../image_c/36.jpg",
+                "../image_c/37.jpg",
+                "../image_c/38.jpg",
+                "../image_c/39.jpg",
+                "../image_c/40.jpg"
+            ],
+            answers: [
+                "BAOLUCMANG", "HIEUCHINH", "MAYTINHBANG", "MAHOA", "MATKHAU",
+                "USB", "SAOCHEP", "VIRUS", "KETNOIVANVAT", "TRANGMANG",
+                "DANGNHAP", "SAOLUU", "HOPTHOAI", "THUATTOAN",
+                "SAUMAYTINH", "TAILIEU", "NGUOIMAY", "DIENTHOAI", "BAOMAT", "TRITUENHANTAO",
+                "THANHTIMKIEM", "ODIA", "DIENTOANDAMMAY", "TINHIEU", "CAUHINH", "BANGTINH", "CONGANMANG", "NGONNGULAPTRINH",
+                "CHUONGTRINH", "BANPHIM", "CODEBLOCK", "CPU", "FREEPASCAL", "THUDIENTU", "THANHCONGCU", "CONGNGHETHONGTIN",
+                "MANHINH", "UNGDUNG", "MANGUON", "HEDIEUHANH"
+            ],
+            hints: {
+                "TRANGMANG": "Là tập hợp các trang chứa thông tin và có thể truy cập từ xa qua mạng",
+                "TAILIEU": "Vật mà học sinh luôn cần để ôn tập vào các kì thi cử",
+                "FREEPASCAL": "Là một ngôn ngữ lập trình có hình báo đốm",
+                "CPU": "Là bộ xử lí các hoạt động của máy tính",
+                "VIRUS": "Là một sinh vật gây bệnh có kích thước rất nhỏ",
+                "USB": "Là một giúp ta chuyển dữ liệu từ máy này sang máy khác",
+                "CODEBLOCK": "Một phần mền dùng để viết các ngôn ngữ lập trình như C++",
+                "CONGNGHETHONGTIN": "nói về lĩnh vực tin học",
+                "THANHTIMKIEM": "có trên google",
+                "MANHINH": "bộ phận có trong các thiết bị như máy tính, điện thoại",
+                "DIENTOANDAMMAY": "lưu trữ thông tin trên internet",
+                "TINHIEU": "cần để kết nối",
+                "BANGTINH": "dùng để tính toán",
+                "CONGANMANG": "đảm bảo an ninh mạng",
+                "NGONNGULAPTRINH": "dùng để viết chương trình",
+                "BANPHIM": "bộ phận máy tính",
+                "BAOLUCMANG": "hành vi không tốt, bị cấm",
+                "BAOMAT": "đảm bảo an toàn thông tin",
+                "DIENTHOAI": "thiết bị được dùng phổ biến hiện nay",
+                "TRITUENHANTAO": "thành quả công nghiệm 4.0",
+                "UNGDUNG": "được sử dụng bởi con người",
+                "CAUHINH": "sự sấp xếp của các đơn bị chức năng",
+                "CHUONGTRINH": "tập hợp các câu lệnh để thực hiện hoạt động nào đó",
+                "HEDIEUHANH": "quản lí tài nguyên, cung cấp dịch vụ",
+                "ODIA": "dùng để lưu trữ",
+                "NGUOIMAY": "Vật do con người tạo ra và giống con người cả về ngoại hình và trí tuệ",
+                "THUDIENTU": "Nó là công cụ gửi thư nhanh nhất hiện may",
+                "SAUMAYTINH": "Là một đoạn chương trình sao chép dữ liệu tự động trái phép",
+                "THUATTOAN": "Là một tập hợp hữu hạn được dùng để giải quyết một vấn đề hay một bài toán",
+                "HOPTHOAI": "Là một cửa sổ nhỏ giáo tiếp giữa người dùng  với máy tính",
+                "SAOLUU": "Là một hành động sau khi ta gõ xong một văn bản hay bảng tính",
+                "DANGNHAP": "Là một thủ tục luôn xảy ra khi bắt đầu tham gia một trang web",
+                "KETNOIVANVAT": "Là một hệ thống có thể tự động liên kết giữa các thiết bị với nhau mà không cần quá nhiều sự cam thiệp của con người",
+                "SAOCHEP": "Là việc tạo ra một hay nhiều văn bản giống nhau",
+                "MATKHAU": "Là một mã kí tự yêu cầu khi đăng kí hoặc đăng nhập",
+                "MAHOA": "Là một phương pháp biến dạng dữ liệu này sang dạng dữ liệu khá",
+                "MAYTINHBANG": "Là một thiết bị gống với điện thoại thông minh nhưng lớn hơn và không cần dùng phím rời để dùng",
+                "HIEUCHINH": "Là hành động chỉnh sữa lại một cách chính xác"
+            }
+        };
+
+        // Biến toàn cục
+        let currentQuestionIndex = -1;
+        let score = 0;
+        let wrongAnswers = 0;
+        let usedIndices = [];
+        let answerBoxes = [];
+        let hintBoxes = [];
+        let usedHint = false;
+
+        // Tham chiếu đến các phần tử DOM
+        const homeScreen = document.getElementById('homeScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const startBtn = document.getElementById('startBtn');
+        const guideBtn = document.getElementById('guideBtn');
+        const exitBtn = document.getElementById('exitBtn');
+        const backBtn = document.getElementById('backBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const deleteBtn = document.getElementById('deleteBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const gameImage = document.getElementById('gameImage');
+        const answerBoxesContainer = document.getElementById('answerBoxes');
+        const hintBoxesContainer = document.getElementById('hintBoxes');
+        const scorePanel = document.getElementById('scorePanel');
+        const message = document.getElementById('message');
+
+        // Sự kiện
+        startBtn.addEventListener('click', startGame);
+        guideBtn.addEventListener('click', showGuide);
+        exitBtn.addEventListener('click', exitGame);
+        backBtn.addEventListener('click', backToHome);
+        hintBtn.addEventListener('click', showHint);
+        clearBtn.addEventListener('click', clearAnswers);
+        deleteBtn.addEventListener('click', deleteLastCharacter);
+        nextBtn.addEventListener('click', nextQuestion);
+
+        // Hàm bắt đầu game
+        function startGame() {
+            homeScreen.style.display = 'none';
+            gameScreen.style.display = 'flex';
+            score = 0;
+            wrongAnswers = 0;
+            usedIndices = [];
+            usedHint = false;
+            updateScore();
+            nextQuestion();
+        }
+
+        // Hàm hiển thị hướng dẫn
+        function showGuide() {
+            showMessage("Nhấp vào ô chữ để hiện chữ lên ô đáp án, chữ không dấu và không có dấu cách");
+        }
+
+        // Hàm thoát game
+        function exitGame() {
+            window.history.back();
+        }
+
+        // Hàm quay về màn hình chính
+        function backToHome() {
+             {
+                gameScreen.style.display = 'none';
+                homeScreen.style.display = 'flex';
+            }
+        }
+
+        // Hàm hiển thị gợi ý
+        function showHint() {
+            if (currentQuestionIndex >= 0) {
+                usedHint = true;
+                const answer = gameData.answers[currentQuestionIndex];
+                const hint = gameData.hints[answer];
+                if (hint) {
+                    showMessage(hint);
+                }
+            }
+        }
+
+        // Hàm xóa hết câu trả lời
+        function clearAnswers() {
+            answerBoxes.forEach(box => {
+                box.textContent = '';
+                box.classList.remove('filled');
+            });
+            
+            hintBoxes.forEach(box => {
+                box.style.display = 'flex';
+            });
+        }
+
+        // Hàm xóa ký tự cuối cùng
+        function deleteLastCharacter() {
+            for (let i = answerBoxes.length - 1; i >= 0; i--) {
+                if (answerBoxes[i].textContent !== '') {
+                    // Tìm và hiển thị lại ký tự tương ứng trong hint boxes
+                    const char = answerBoxes[i].textContent;
+                    const hintBox = Array.from(hintBoxes).find(box => box.textContent === char && box.style.display === 'none');
+                    
+                    if (hintBox) {
+                        hintBox.style.display = 'flex';
+                    }
+                    
+                    answerBoxes[i].textContent = '';
+                    answerBoxes[i].classList.remove('filled');
+                    break;
+                }
+            }
+        }
+
+        // Hàm chuyển câu hỏi tiếp theo
+        function nextQuestion() {
+            // Kiểm tra xem có ô đáp án nào được điền không (chỉ khi đang có câu hỏi)
+            if (currentQuestionIndex >= 0) {
+                const isComplete = answerBoxes.every(box => box.textContent !== '');
+                const isEmpty = answerBoxes.every(box => box.textContent === '');
+                
+                // Nếu tất cả ô đáp án đều trống, trừ 8 điểm
+                if (isEmpty) {
+                    score = score - 8;
+                    updateScore();
+                    showMessage("Bạn chưa điền đáp án nào! -8 điểm");
+                    
+                    // Kiểm tra nếu điểm dưới -100
+                    if (score <= -100) {
+                        showMessage("😞 BẠN ĐÃ THUA! Điểm của bạn đã xuống dưới -100. 😞");
+                        setTimeout(() => {
+                            gameScreen.style.display = 'none';
+                            homeScreen.style.display = 'flex';
+                        },);
+                        return;
+                    }
+                }
+                // Nếu nhấn tiếp theo mà không có đáp án hoàn chỉnh và đã dùng gợi ý
+                else if (!isComplete && usedHint) {
+                    // Trừ 6 điểm nếu đã dùng gợi ý mà không trả lời đầy đủ
+                    score = score - 6;
+                    updateScore();
+                    showMessage("Đã dùng gợi ý nhưng không trả lời đầy đủ! -6 điểm");
+                    
+                    // Kiểm tra nếu điểm dưới -100
+                    if (score <= -100) {
+                        showMessage("😞 BẠN ĐÃ THUA! Điểm của bạn đã xuống dưới -100. 😞");
+                        setTimeout(() => {
+                            gameScreen.style.display = 'none';
+                            homeScreen.style.display = 'flex';
+                        },);
+                        return;
+                    }
+                }
+            }
+            
+            // Reset trạng thái sử dụng gợi ý cho câu hỏi mới
+            usedHint = false;
+            
+            if (usedIndices.length >= gameData.images.length) {
+                // Kiểm tra điểm cuối cùng
+                if (score >= 240) {
+                    showMessage("🎉 CHÚC MỪNG! Bạn đã hoàn thành tất cả câu hỏi với điểm tối đa! 🎉");
+                } else {
+                    showMessage(`Chúc mừng! Bạn đã hoàn thành tất cả câu hỏi với ${score} điểm!`);
+                }
+                
+                setTimeout(() => {
+                    gameScreen.style.display = 'none';
+                    homeScreen.style.display = 'flex';
+                }, 4000);
+                return;
+            }
+            
+            let newIndex;
+            do {
+                newIndex = Math.floor(Math.random() * gameData.images.length);
+            } while (usedIndices.includes(newIndex));
+            
+            usedIndices.push(newIndex);
+            currentQuestionIndex = newIndex;
+            
+            // Hiển thị hình ảnh
+            gameImage.innerHTML = `<img src="${gameData.images[newIndex]}" alt="Câu hỏi ${newIndex + 1}">`;
+            
+            // Tạo các ô đáp án
+            createAnswerBoxes();
+            
+            // Tạo các ô gợi ý
+            createHintBoxes();
+            
+            wrongAnswers = 0;
+        }
+
+        // Hàm tạo các ô đáp án
+        function createAnswerBoxes() {
+            answerBoxesContainer.innerHTML = '';
+            answerBoxes = [];
+            
+            const answer = gameData.answers[currentQuestionIndex];
+            const answerLength = answer.length;
+            
+            for (let i = 0; i < answerLength; i++) {
+                const box = document.createElement('div');
+                box.className = 'answer-box';
+                box.dataset.index = i;
+                box.addEventListener('click', () => removeCharacterFromAnswer(box));
+                answerBoxesContainer.appendChild(box);
+                answerBoxes.push(box);
+            }
+        }
+
+        // Hàm xóa ký tự khỏi ô đáp án khi click
+        function removeCharacterFromAnswer(answerBox) {
+            if (answerBox.textContent !== '') {
+                const char = answerBox.textContent;
+                
+                // Tìm và hiển thị lại ký tự tương ứng trong hint boxes
+                const hintBox = Array.from(hintBoxes).find(box => box.textContent === char && box.style.display === 'none');
+                
+                if (hintBox) {
+                    hintBox.style.display = 'flex';
+                }
+                
+                answerBox.textContent = '';
+                answerBox.classList.remove('filled');
+            }
+        }
+
+        // Hàm tạo các ô gợi ý
+        function createHintBoxes() {
+            hintBoxesContainer.innerHTML = '';
+            hintBoxes = [];
+            
+            const answer = gameData.answers[currentQuestionIndex];
+            const answerChars = answer.split('');
+            
+            // Tạo mảng ký tự gợi ý (gồm ký tự đáp án và ký tự ngẫu nhiên)
+            let hintChars = [...answerChars];
+            
+            // Thêm ký tự ngẫu nhiên
+            while (hintChars.length < answerChars.length * 2) {
+                const randomChar = String.fromCharCode(65 + Math.floor(Math.random() * 26)); // A-Z
+                hintChars.push(randomChar);
+            }
+            
+            // Trộn mảng
+            hintChars = shuffleArray(hintChars);
+            
+            // Tạo các ô gợi ý
+            hintChars.forEach(char => {
+                const box = document.createElement('div');
+                box.className = 'hint-box';
+                box.textContent = char;
+                box.addEventListener('click', () => useHint(char, box));
+                hintBoxesContainer.appendChild(box);
+                hintBoxes.push(box);
+            });
+        }
+
+        // Hàm sử dụng gợi ý
+        function useHint(char, hintBox) {
+            usedHint = true;
+            
+            // Tìm ô đáp án trống đầu tiên
+            for (let i = 0; i < answerBoxes.length; i++) {
+                if (answerBoxes[i].textContent === '') {
+                    answerBoxes[i].textContent = char;
+                    answerBoxes[i].classList.add('filled');
+                    hintBox.style.display = 'none';
+                    checkAnswer();
+                    break;
+                }
+            }
+        }
+
+        // Hàm kiểm tra đáp án
+        function checkAnswer() {
+            // Kiểm tra xem tất cả các ô đã được điền chưa
+            const isComplete = answerBoxes.every(box => box.textContent !== '');
+            
+            if (isComplete) {
+                const userAnswer = answerBoxes.map(box => box.textContent).join('');
+                const correctAnswer = gameData.answers[currentQuestionIndex];
+                
+                if (userAnswer === correctAnswer) {
+                    // Đáp án đúng
+                    if (usedHint) {
+                        // Nếu đã dùng gợi ý, chỉ được nửa số điểm
+                        score += 3;
+                        showMessage("Đúng rồi! +3 điểm (đã dùng gợi ý)");
+                    } else {
+                        // Nếu không dùng gợi ý, được đủ điểm
+                        score += 6;
+                        showMessage("Đúng rồi! +6 điểm");
+                    }
+                    
+                    // Kiểm tra điểm tối đa
+                    if (score >= 240) { // 40 câu * 6 điểm = 240
+                        showMessage("🎉 CHÚC MỪNG! Bạn đã đạt điểm tối đa! 🎉");
+                        setTimeout(() => {
+                            gameScreen.style.display = 'none';
+                            homeScreen.style.display = 'flex';
+                        }, 4000);
+                    } else {
+                        updateScore();
+                        setTimeout(nextQuestion, 1500);
+                    }
+                } else {
+                    // Đáp án sai
+                    wrongAnswers++;
+                    
+                    if (usedHint) {
+                        // Nếu đã dùng gợi ý, bị trừ 6 điểm
+                        score = score - 6;
+                        showMessage("Sai rồi! -6 điểm (đã dùng gợi ý)");
+                    } else {
+                        // Nếu không dùng gợi ý, chỉ trừ 2 điểm
+                        score = score - 2;
+                        showMessage("Sai rồi! -2 điểm");
+                    }
+                    
+                    // Kiểm tra nếu điểm dưới -100
+                    if (score <= -100) {
+                        showMessage("😞 BẠN ĐÃ THUA! Điểm của bạn đã xuống dưới -100. 😞");
+                        setTimeout(() => {
+                            gameScreen.style.display = 'none';
+                            homeScreen.style.display = 'flex';
+                        }, 4000);
+                    } else {
+                        updateScore();
+                        
+                        if (wrongAnswers >= 3) {
+                            setTimeout(nextQuestion, 1500);
+                        }
+                    }
+                }
+            }
+        }
+
+        // Hàm cập nhật điểm
+        function updateScore() {
+            scorePanel.textContent = `ĐIỂM: ${score}`;
+        }
+
+        // Hàm hiển thị thông báo
+        function showMessage(text) {
+            message.textContent = text;
+            message.style.display = 'block';
+            
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 3000);
+        }
+
+        // Hàm trộn mảng
+        function shuffleArray(array) {
+            const newArray = [...array];
+            for (let i = newArray.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+            }
+            return newArray;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test TLN API</title>
+</head>
+<body>
+    <h1>Test TLN API Connection</h1>
+    
+    <div>
+        <button onclick="testGetFiles()">Test Get Files</button>
+        <button onclick="testSaveFile()">Test Save File</button>
+        <button onclick="testDatabase()">Test Database</button>
+    </div>
+    
+    <div id="result" style="margin-top: 20px; padding: 10px; border: 1px solid #ccc; white-space: pre-wrap;"></div>
+
+    <script>
+        async function testGetFiles() {
+            try {
+                document.getElementById('result').innerHTML = 'Testing Get Files...';
+                const response = await fetch('api_tln.php?action=get_files');
+                const result = await response.json();
+                document.getElementById('result').innerHTML = JSON.stringify(result, null, 2);
+            } catch (error) {
+                document.getElementById('result').innerHTML = 'Error: ' + error.message;
+            }
+        }
+
+        async function testSaveFile() {
+            try {
+                document.getElementById('result').innerHTML = 'Testing Save File...';
+                const response = await fetch('api_tln.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'save_file',
+                        name: 'test_file.docx',
+                        content: 'dGVzdCBjb250ZW50', // base64 của "test content"
+                        questions: ['Câu hỏi test 1?', 'Câu hỏi test 2?'],
+                        answers: ['Đáp án 1', 'Đáp án 2']
+                    })
+                });
+                const result = await response.json();
+                document.getElementById('result').innerHTML = JSON.stringify(result, null, 2);
+            } catch (error) {
+                document.getElementById('result').innerHTML = 'Error: ' + error.message;
+            }
+        }
+
+        async function testDatabase() {
+            try {
+                document.getElementById('result').innerHTML = 'Testing Database...';
+                const response = await fetch('api_tln.php');
+                const result = await response.json();
+                document.getElementById('result').innerHTML = JSON.stringify(result, null, 2);
+            } catch (error) {
+                document.getElementById('result').innerHTML = 'Error: ' + error.message;
+            }
+        }
+    </script>
+</body>
+</html>

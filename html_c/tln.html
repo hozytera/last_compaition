@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRẢ LỜI NGẮN</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.9.0/mammoth.browser.min.js"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+        }
+        .section {
+            transition: all 0.3s ease;
+        }
+        .back-button {
+            position: absolute;
+            font-size: 18px;
+            padding: 10px 20px;
+            border-radius: 5px;
+            z-index: 1000;
+            background-color: #3355ff !important;
+            color: white;
+            font-weight: bold;
+            border: 2px solid #1d3acc;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+            top: 90px;
+            right: 25px;
+            cursor: pointer;
+        }
+        .main-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            text-decoration: none;
+            margin: 5px;
+            border: none;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        .btn-primary { background-color: #007bff; color: white; }
+        .btn-primary:hover { background-color: #0056b3; }
+        .btn-success { background-color: #28a745; color: white; }
+        .btn-success:hover { background-color: #218838; }
+        .btn-danger { background-color: #dc3545; color: white; }
+        .btn-danger:hover { background-color: #c82333; }
+        .btn-secondary { background-color: #6c757d; color: white; }
+        .btn-secondary:hover { background-color: #5a6268; }
+        .btn-info { background-color: #17a2b8; color: white; }
+        .btn-info:hover { background-color: #138496; }
+        .form-group { margin-bottom: 15px; }
+        .form-group label {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: block;
+        }
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            margin-top: 5px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .form-control:focus {
+            border-color: #80bdff;
+            outline: none;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        .alert {
+            color: #dc3545;
+            font-weight: bold;
+            display: none;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+        .result-message {
+            font-size: 20px;
+            font-weight: bold;
+            margin-top: 20px;
+        }
+        #scoreDisplay {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: none;
+        }
+        #scoreValue {
+            font-size: 24px;
+            color: #28a745;
+            font-weight: bold;
+        }
+        .file-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .question-container {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+        }
+        .question-container input {
+            margin-top: 10px;
+        }
+        .file-list-container {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+        }
+        .file-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .file-item:last-child {
+            border-bottom: none;
+        }
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+        @media (max-width: 768px) {
+            .main-container { padding: 15px; }
+            .btn { width: 100%; margin: 5px 0; }
+            .file-input-group { flex-direction: column; align-items: flex-start; }
+        }
+        .error { border-color: #dc3545 !important; }
+        .success { border-color: #28a745 !important; }
+        .math-formula {
+            background-color: #f0f0f0;
+            padding: 5px;
+            border-radius: 3px;
+            margin: 5px 0;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div id="scoreDisplay">
+        <div>Điểm số:</div>
+        <div id="scoreValue">0</div>
+    </div>
+    <button class="back-button" id="back" onclick="goBack()">Quay lại</button>
+
+    <div class="main-container">
+        <div id="initial-section">
+            <h1 class="text-center mb-4">TRẢ LỜI NGẮN</h1>
+
+            <div id="fileListSection" class="mb-4">
+                <button type="button" class="btn btn-info" onclick="toggleFileList()">Hiển thị File Đã Lưu</button>
+                <div id="fileList" class="file-list-container mt-3" style="display: none;"></div>
+            </div>
+            
+            <div class="section">
+                <h3 class="mb-3">Tải file câu hỏi</h3>
+                <div class="file-input-group">
+                    <input type="file" id="fileInput" accept=".docx" class="form-control">
+                    <button class="btn btn-primary" id="loadButton">loadFile</button>
+                </div>
+                <div id="fileFeedback" class="mt-2"></div>
+            </div>
+
+            <div class="section">
+                <h3 class="mb-3">Tạo câu hỏi thủ công</h3>
+                <h4 id="baoloi" class="alert">Số câu hỏi phải lớn hơn 0</h4>
+                <div id="k_sl" class="form-group">
+                    <label for="sl">Nhập số câu hỏi cần tạo</label>
+                    <input type="number" id="sl" placeholder="Nhập số câu hỏi" class="form-control">
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn btn-primary" id="taoch">Tạo câu hỏi</button>
+                    <button class="btn btn-danger" id="bt-xoa">Xoá dữ liệu</button>
+                    <button class="btn btn-success" id="thuchien">Làm bài</button>
+                </div>
+                
+                <div id="container55"></div>
+            </div>
+        </div>
+
+        <div id="question-section" style="display:none;">
+            <h1 class="text-center mb-4">Nhập câu trả lời</h1>
+            <div id="questionContainer"></div>
+            <div class="button-group">
+                <button class="btn btn-success" id="nop_bai">Nộp bài</button>
+                <button class="btn btn-secondary" id="quay_lai">Quay lại</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Biến toàn cục
+        let db;
+        let questions = [];
+        let answers = [];
+        let diemchuan = 0;
+        let n;
+        let userlocal = JSON.parse(localStorage.getItem("userlogin")) || [];
+
+        function goBack() {
+            window.history.back();
+        }
+
+        // Khởi tạo IndexedDB
+        function initDB() {
+            return new Promise((resolve, reject) => {
+                if (db) {
+                    resolve();
+                    return;
+                }
+
+                const request = indexedDB.open("FileStorageDB", 4);
+                
+                request.onupgradeneeded = function (event) {
+                    db = event.target.result;
+
+                    if (!db.objectStoreNames.contains("dsfiles")) {
+                        db.createObjectStore("dsfiles", { keyPath: "id" });
+                    }
+
+                    if (!db.objectStoreNames.contains("files")) {
+                        db.createObjectStore("files", { keyPath: "id" });
+                    }
+
+                    if (!db.objectStoreNames.contains("tlnfiles")) {
+                        db.createObjectStore("tlnfiles", { keyPath: "id" });
+                    }
+
+                    if (!db.objectStoreNames.contains("rank")) {
+                        const rankStore = db.createObjectStore("rank", { keyPath: "name" });
+                        rankStore.createIndex("score", "score", { unique: false });
+                    }
+                };
+
+                request.onsuccess = function (event) {
+                    db = event.target.result;
+                    resolve();
+                };
+
+                request.onerror = function (event) {
+                    console.error("❌ Lỗi mở IndexedDB:", event.target.error);
+                    reject(event.target.error);
+                };
+            });
+        }
+
+        // Lưu file vào IndexedDB
+        async function saveFileToIndexedDB(file) {
+            try {
+                await initDB();
+                
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = async function(event) {
+                        const fileData = event.target.result;
+                        const transaction = db.transaction(["tlnfiles"], "readwrite");
+                        const store = transaction.objectStore("tlnfiles");
+                        
+                        const fileRecord = {
+                            id: 'TLN-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                            name: file.name,
+                            content: fileData,
+                            questions: questions,
+                            answers: answers,
+                            createdAt: new Date().toISOString()
+                        };
+                        
+                        const request = store.add(fileRecord);
+                        
+                        request.onsuccess = function() {
+                            resolve(fileRecord.id);
+                        };
+                        
+                        request.onerror = function(event) {
+                            reject(event.target.error);
+                        };
+                    };
+                    
+                    reader.onerror = function() {
+                        reject(new Error("File read error"));
+                    };
+                    
+                    reader.readAsDataURL(file);
+                });
+            } catch (error) {
+                console.error("Error saving file:", error);
+                throw error;
+            }
+        }
+
+        // Lấy danh sách file từ IndexedDB
+        async function getSavedFiles() {
+            try {
+                await initDB();
+                
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction(["tlnfiles"], "readonly");
+                    const store = transaction.objectStore("tlnfiles");
+                    const request = store.getAll();
+                    
+                    request.onsuccess = function(event) {
+                        resolve(event.target.result);
+                    };
+                    
+                    request.onerror = function(event) {
+                        reject(event.target.error);
+                    };
+                });
+            } catch (error) {
+                console.error("Error getting files:", error);
+                throw error;
+            }
+        }
+
+        // Xóa file từ IndexedDB
+        async function deleteFileFromDB(fileId) {
+            try {
+                await initDB();
+                
+                return new Promise((resolve, reject) => {
+                    const transaction = db.transaction(["tlnfiles"], "readwrite");
+                    const store = transaction.objectStore("tlnfiles");
+                    const request = store.delete(fileId);
+                    
+                    request.onsuccess = function() {
+                        resolve(true);
+                    };
+                    
+                    request.onerror = function(event) {
+                        reject(event.target.error);
+                    };
+                });
+            } catch (error) {
+                console.error("Error deleting file:", error);
+                throw error;
+            }
+        }
+
+        // Hiển thị danh sách file
+        async function displayFileList() {
+            try {
+                const files = await getSavedFiles();
+                const fileList = document.getElementById("fileList");
+                fileList.innerHTML = "";
+                
+                if (files.length === 0) {
+                    fileList.innerHTML = '<div class="alert alert-info">Không có file nào được lưu trữ</div>';
+                    return;
+                }
+                
+                files.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+                
+                files.forEach(file => {
+                    const fileItem = document.createElement("div");
+                    fileItem.className = "file-item";
+                    
+                    const fileInfo = document.createElement("div");
+                    fileInfo.innerHTML = `
+                        <strong>${file.name}</strong>
+                        <small class="text-muted d-block">${new Date(file.createdAt).toLocaleString()}</small>
+                    `;
+                    
+                    const fileActions = document.createElement("div");
+                    fileActions.className = "file-actions";
+                    fileActions.innerHTML = `
+                        <button class="btn btn-sm btn-primary load-file" data-id="${file.id}">làm bài</button>
+                        <button class="btn btn-sm btn-danger delete-file" data-id="${file.id}">Xóa</button>
+                        <button class="btn btn-sm btn-info download-file" data-id="${file.id}">Tải về</button>
+                    `;
+                    
+                    fileItem.appendChild(fileInfo);
+                    fileItem.appendChild(fileActions);
+                    fileList.appendChild(fileItem);
+                });
+                
+                // Thêm sự kiện cho các nút
+                document.querySelectorAll(".load-file").forEach(btn => {
+                    btn.addEventListener("click", async function() {
+                        const fileId = this.getAttribute("data-id");
+                        await loadSavedFile(fileId);
+                    });
+                });
+                
+                document.querySelectorAll(".delete-file").forEach(btn => {
+                    btn.addEventListener("click", async function() {
+                        const fileId = this.getAttribute("data-id");
+                        await deleteFileFromDB(fileId);
+                        await displayFileList();
+                    });
+                });
+        
+                document.querySelectorAll(".download-file").forEach(btn => {
+                    btn.addEventListener("click", async function() {
+                        const fileId = this.getAttribute("data-id");
+                        await downloadFile(fileId);
+                    });
+                });
+            } catch (error) {
+                console.error("Error displaying file list:", error);
+                document.getElementById("fileList").innerHTML = 
+                    '<div class="alert alert-danger">Lỗi khi tải danh sách file</div>';
+            }
+        }
+
+        // Tải file đã lưu
+        async function loadSavedFile(fileId) {
+            try {
+                await initDB();
+                
+                const transaction = db.transaction(["tlnfiles"], "readonly");
+                const store = transaction.objectStore("tlnfiles");
+                const request = store.get(fileId);
+                
+                return new Promise((resolve, reject) => {
+                    request.onsuccess = function(event) {
+                        const file = event.target.result;
+                        if (file) {
+                            questions = file.questions || [];
+                            answers = file.answers || [];
+                            showQuestionSection();
+                            resolve(true);
+                        } else {
+                            reject(new Error("File not found"));
+                        }
+                    };
+                    
+                    request.onerror = function(event) {
+                        reject(event.target.error);
+                    };
+                });
+            } catch (error) {
+                console.error("Error loading file:", error);
+                alert("Lỗi khi tải file: " + error.message);
+                throw error;
+            }
+        }
+
+        async function downloadFile(fileId) {
+            try {
+                await initDB();
+                
+                const transaction = db.transaction(["tlnfiles"], "readonly");
+                const store = transaction.objectStore("tlnfiles");
+                const request = store.get(fileId);
+                
+                return new Promise((resolve, reject) => {
+                    request.onsuccess = function(event) {
+                        const file = event.target.result;
+                        if (file) {
+                            // Tạo một thẻ a ẩn để tải file
+                            const link = document.createElement('a');
+                            link.href = file.content;
+                            link.download = file.name;
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            resolve(true);
+                        } else {
+                            reject(new Error("File not found"));
+                        }
+                    };
+                    
+                    request.onerror = function(event) {
+                        reject(event.target.error);
+                    };
+                });
+            } catch (error) {
+                console.error("Error downloading file:", error);
+                alert("Lỗi khi tải file: " + error.message);
+            }
+        }
+
+        // Hiển thị/ẩn danh sách file
+        function toggleFileList() {
+            const fileList = document.getElementById("fileList");
+            if (fileList.style.display === "none") {
+                fileList.style.display = "block";
+                displayFileList();
+            } else {
+                fileList.style.display = "none";
+            }
+        }
+
+        // Chuẩn hóa công thức toán học
+        function normalizeMathFormulas(text) {
+            // Chuyển đổi công thức toán học từ Word sang định dạng MathJax
+            if (text.includes('∫') || text.includes('∑') || text.includes('√') || 
+                text.includes('^') || text.includes('_') || text.includes('∞')) {
+                text = text.replace(/(\$\$)(.*?)(\$\$)/g, '\\($2\\)');
+            }
+            
+            // Xử lý các ký tự đặc biệt
+            text = text.replace(/\\_/g, "_")
+                      .replace(/\\\*/g, "*")
+                      .replace(/\\\^/g, "^");
+            
+            return text;
+        }   
+
+        // Xử lý khi nhấn nút Tải File
+        document.getElementById('loadButton').addEventListener('click', async function() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showFeedback("Vui lòng chọn file trước khi tải!", "red");
+                return;
+            }
+            
+            try {
+                // Đọc file
+                const arrayBuffer = await new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = e => resolve(e.target.result);
+                    reader.onerror = e => reject(new Error("Lỗi đọc file"));
+                    reader.readAsArrayBuffer(file);
+                });
+                
+                // Xử lý nội dung file
+                const result = await mammoth.extractRawText({arrayBuffer: arrayBuffer});
+                let text = result.value;
+                
+                // Chuẩn hóa công thức toán học
+                text = normalizeMathFormulas(text);
+                
+                processFileContent(text);
+                
+                // Lưu file vào IndexedDB
+                await saveFileToIndexedDB(file);
+                showFeedback("File đã được tải và lưu thành công!", "green");
+                
+                // Chuyển đến giao diện làm bài
+                showQuestionSection();
+            } catch (error) {
+                console.error("Error processing file:", error);
+                showFeedback("Lỗi khi xử lý file: " + error.message, "red");
+            }
+        });
+
+        // Hàm lưu điểm vào bảng xếp hạng
+        function saveRank(name, newScore) {
+            const transaction = db.transaction(["rank"], "readwrite");
+            const store = transaction.objectStore("rank");
+
+            const request = store.get(name);
+
+            request.onsuccess = function() {
+                const existingEntry = request.result;
+
+                if (existingEntry) {
+                    // Cộng dồn điểm số mới vào điểm số cũ
+                    existingEntry.score += parseFloat(newScore);
+
+                    const updateRequest = store.put(existingEntry);
+                    updateRequest.onsuccess = function() {
+                        console.log(`Score updated successfully! New total score: ${existingEntry.score}`);
+                    };
+                    updateRequest.onerror = function() {
+                        console.error("Error updating score");
+                    };
+                } else {
+                    // Nếu chưa có dữ liệu, thêm mới
+                    const newEntry = { name: name, score: parseFloat(newScore) };
+                    const addRequest = store.add(newEntry);
+
+                    addRequest.onsuccess = function() {
+                        console.log("New rank data added successfully!");
+                    };
+                    addRequest.onerror = function() {
+                        console.error("Error adding new rank data");
+                    };
+                }
+            };
+
+            request.onerror = function() {
+                console.error("Error checking existing entry");
+            };
+        }
+
+        // Xử lý nội dung file
+        function processFileContent(text) {
+            // Tách phần câu hỏi và đáp án
+            const parts = text.split(/-{3,}/);
+            if (parts.length < 2) return;
+            
+            const questionPart = parts[0];
+            const answerPart = parts[1];
+            
+            // Xử lý câu hỏi
+            questions = questionPart.split('\n')
+                .filter(line => line.trim() !== '' && line.toLowerCase().includes('cau'))
+                .map(line => {
+                    const colonIndex = line.indexOf(':');
+                    const content = colonIndex !== -1 ? line.substring(colonIndex + 1).trim() : line.trim();
+                    return normalizeMathFormulas(content);
+                });
+            
+            // Xử lý đáp án
+            answers = answerPart.split('\n')
+                .filter(line => line.trim() !== '' && line.toLowerCase().includes('cau'))
+                .map(line => {
+                    const colonIndex = line.indexOf(':');
+                    const content = colonIndex !== -1 ? line.substring(colonIndex + 1).trim() : line.trim();
+                    return normalizeMathFormulas(content);
+                });
+            
+            // Đảm bảo số lượng câu hỏi và đáp án bằng nhau
+            n = Math.min(questions.length, answers.length);
+            questions = questions.slice(0, n);
+            answers = answers.slice(0, n);
+        }
+
+        // Hiển thị giao diện làm bài
+        function showQuestionSection() {
+            const questionContainer = document.getElementById('questionContainer');
+            questionContainer.innerHTML = '';
+            
+            for (let i = 0; i < questions.length; i++) {
+                const div = document.createElement('div');
+                div.className = 'question-container mb-3 p-3 border rounded';
+                
+                // Hiển thị câu hỏi với công thức toán học
+                const questionText = document.createElement('div');
+                questionText.className = 'mb-2';
+                questionText.innerHTML = `Câu ${i + 1}: ${questions[i]}`;
+                
+                div.appendChild(questionText);
+                
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'form-control';
+                input.placeholder = 'Nhập đáp án';
+                input.name = 'ans';
+                
+                div.appendChild(input);
+                questionContainer.appendChild(div);
+            }
+
+            // Kích hoạt MathJax để render công thức toán học
+            if (typeof MathJax !== 'undefined') {
+                MathJax.typesetPromise().catch(err => {
+                    console.error("Lỗi MathJax:", err);
+                });
+            }
+
+            document.getElementById("initial-section").style.display = "none";
+            document.getElementById("question-section").style.display = "block";
+            document.getElementById("scoreDisplay").style.display = "none";
+            document.getElementById("back").style.display = "none";
+            document.getElementById("nop_bai").disabled = false;
+            
+        }
+
+        // Xử lý nộp bài
+        document.getElementById('nop_bai').addEventListener('click', function() {
+            const input2 = document.querySelectorAll('input[name="ans"]');
+            let data2 = [];
+            
+            input2.forEach(input => {
+                data2.push(input.value);
+            });
+
+            let diem = 0;
+            let dem = 0;
+            
+            data2.forEach((ans, index) => {
+                if (ans && ans.trim().toLowerCase() === answers[index].trim().toLowerCase()) {
+                    dem++;
+                } 
+            });
+            
+            diemchuan = 10 / questions.length;
+            for (let ii = 0; ii < dem; ii++) {
+                diem = diem + diemchuan;
+            }
+            
+            diem = diem.toFixed(2);
+            document.getElementById("scoreValue").innerHTML = diem;
+            document.getElementById("scoreDisplay").style.display = "block";
+            document.getElementById("nop_bai").disabled = true;
+            document.getElementById("back").style.display = "block";
+
+            saveRank(userlocal.name, diem);
+        });
+
+        // Xử lý quay lại
+        document.getElementById('quay_lai').addEventListener('click', function() {
+            document.getElementById("initial-section").style.display = "block";
+            document.getElementById("question-section").style.display = "none";
+            document.getElementById("scoreDisplay").style.display = "none";
+            document.getElementById("fileList").style.display = "none";
+        });
+
+        // Xử lý tạo câu hỏi thủ công
+        document.getElementById('taoch').addEventListener('click', function() {
+            n = document.getElementById("sl").value;
+            
+            if (!n || n <= 0) {
+                document.getElementById("baoloi").style.display = "block";
+                return;
+            }
+            
+            document.getElementById("baoloi").style.display = "none";
+            document.getElementById("container55").innerHTML = '';
+            
+            for (let i = 0; i < n; i++) {
+                addQuestion(i + 1);
+            }
+        });
+
+        // Xử lý làm bài (thủ công)
+        document.getElementById('thuchien').addEventListener('click', function() {
+            const container = document.getElementById('container55');
+            questions = [];
+            answers = [];
+            
+            for (let i = 0; i < container.children.length; i++) {
+                const inputs = container.children[i].querySelectorAll('input');
+                if (inputs.length > 0) {
+                    questions.push(inputs[0].value);
+                    answers.push(inputs[1].value);
+                }
+            }
+
+            showQuestionSection();
+        });
+
+        // Thêm câu hỏi thủ công
+        function addQuestion(index) {
+            const container = document.getElementById('container55');
+            const div = document.createElement('div');
+            div.className = 'question-container';
+            div.textContent = "Câu " + index;
+            
+            const inputQuestion = document.createElement('input');
+            inputQuestion.type = 'text';
+            inputQuestion.className = 'form-control';
+            inputQuestion.placeholder = 'Nhập câu hỏi';
+            inputQuestion.name = 'kq';
+            
+            const inputAnswer = document.createElement('input');
+            inputAnswer.type = 'text';
+            inputAnswer.className = 'form-control';
+            inputAnswer.placeholder = 'Nhập câu trả lời';
+            inputAnswer.name = 'kq1';
+            
+            div.appendChild(document.createElement('br'));
+            div.appendChild(inputQuestion);
+            div.appendChild(document.createElement('br'));
+            div.appendChild(inputAnswer);
+            container.appendChild(div);
+        }
+
+        // Xóa dữ liệu
+        function xoa() {
+            document.getElementById("container55").innerHTML = '';
+            document.getElementById("container").innerHTML = '';
+            questions = [];
+            answers = [];
+            document.getElementById("sl").value = "";
+            document.getElementById("scoreValue").innerHTML = "0";
+            document.getElementById("scoreDisplay").style.display = "none";
+            document.getElementById("baoloi").style.display = "none";
+            document.getElementById("nop_bai").disabled = false;
+        }
+
+        // Gán sự kiện cho nút xóa
+        document.getElementById('bt-xoa').addEventListener('click', xoa);
+
+        // Hiển thị thông báo
+        function showFeedback(message, color) {
+            const feedback = document.getElementById("fileFeedback");
+            feedback.textContent = message;
+            feedback.style.color = color;
+            setTimeout(() => {
+                feedback.textContent = "";
+            }, 3000);
+        }
+
+        // Khởi tạo ứng dụng
+        document.addEventListener('DOMContentLoaded', function() {
+            initDB().catch(error => {
+                console.error("Không thể khởi tạo cơ sở dữ liệu:", error);
+            });
+        });
+    </script>
+</body>
+</html>

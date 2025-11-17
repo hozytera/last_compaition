@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <style>
+        :root {
+            --primary-bg: #1f2937;
+            --sidebar-bg: #111827;
+            --card-bg: #273449;
+            --card-hover: #334155;
+            --primary-blue: #3b82f6;
+            --primary-text: white;
+            --secondary-text: #9ca3af;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+            --error-color: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: var(--primary-text);
+            line-height: 1.5;
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image:  url('../image_c/bg.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* Overlay */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(31, 41, 55, 0.7);
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 480px;
+            padding: 20px;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .register-form {
+            background: linear-gradient(145deg, #273449, #1e293b);
+            border-radius: var(--border-radius);
+            padding: 40px 30px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .register-form h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+            font-weight: 600;
+            font-size: 28px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .register-form label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--secondary-text);
+            font-weight: 500;
+        }
+
+        .register-form input,
+        .register-form select {
+            width: 100%;
+            padding: 14px 16px;
+            margin-bottom: 5px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            background-color: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+
+        .register-form input:focus,
+        .register-form select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            background-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        .register-form input::placeholder {
+            color: #9ca3af;
+        }
+
+        /* Điều chỉnh màu chữ cho dropdown role */
+        .register-form select {
+            color: white; /* Màu chữ khi đóng */
+        }
+        
+        .register-form select option {
+            background-color: #1f2937; /* Màu nền cho options */
+            color: #e5e7eb; /* Màu chữ cho options - xám sáng để dễ đọc */
+            padding: 10px;
+        }
+        
+        /* Tùy chỉnh thêm để đảm bảo dễ nhìn */
+        .register-form select option:checked {
+            background-color: #3b82f6; /* Màu nền khi option được chọn */
+            color: white;
+        }
+        
+        .register-form select option:hover {
+            background-color: #374151; /* Màu nền khi hover */
+        }
+
+        .register-form button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+        }
+
+        .register-form button:hover {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .register-form p {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--secondary-text);
+        }
+
+        .register-form a {
+            color: var(--primary-blue);
+            text-decoration: none;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .register-form a:hover {
+            color: #60a5fa;
+            text-decoration: underline;
+        }
+
+        .error-message {
+            display: none;
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo h2 {
+            color: white;
+            font-weight: 700;
+            font-size: 32px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 5px;
+        }
+
+        .logo p {
+            color: var(--secondary-text);
+            font-size: 14px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .register-form {
+                padding: 30px 20px;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <h2>LAST COMPAINTION</h2>
+            <p>Hệ thống nhà làm</p>
+        </div>
+    <form class="register-form" id="registerForm" action="../php_c/register.php" method="POST">
+            <h1>Đăng Ký</h1>
+            
+            <div class="form-group">
+                <label for="username">Tên đăng nhập:</label>
+                <input type="text" id="username" placeholder="Nhập tên đăng nhập" required>
+                <div class="error-message" id="usernameError">Tên đăng nhập không được để trống</div>
+            </div>
+
+            <div class="form-group">
+                <label for="fullname">Họ và Tên:</label>
+                <input type="text" id="fullname" placeholder="Nhập họ và tên" required>
+                <div class="error-message" id="fullnameError">Họ và tên không được để trống</div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" placeholder="Nhập địa chỉ email" required>
+                <div class="error-message" id="emailError">Email không hợp lệ</div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="password">Mật khẩu:</label>
+                    <input type="password" id="password" placeholder="Nhập mật khẩu" required>
+                    <div class="error-message" id="passwordError">Mật khẩu phải có ít nhất 6 ký tự</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmpassword">Xác nhận mật khẩu:</label>
+                    <input type="password" id="confirmpassword" placeholder="Nhập lại mật khẩu" required>
+                    <div class="error-message" id="confirmpasswordError">Mật khẩu xác nhận không khớp</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="role">Bạn là:</label>
+                <select id="role" required>
+                    <option value="">--Chọn vai trò--</option>
+                    <option value="STUDENT">Học sinh</option>
+                    <option value="TEACHER">Giáo viên</option>
+                </select>
+                <div class="error-message" id="roleError">Vui lòng chọn vai trò</div>
+            </div>
+
+            <button type="submit">Đăng Ký</button>
+            <p>Đã có tài khoản? <a href="../html_c/dangnhap.html">Đăng nhập ngay</a></p>
+   </form>
+    </div>
+
+<script>
+    // Biến để theo dõi validation
+    let formIsValid = {
+        username: false,
+        fullname: false,
+        email: false,
+        password: false,
+        confirmpassword: false,
+        role: false
+    };
+
+    // Xử lý form đăng ký với AJAX
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (validateForm()) {
+            registerUser();
+        }
+    });
+
+    // Real-time validation cho các trường
+    document.getElementById('username').addEventListener('blur', validateUsername);
+    document.getElementById('fullname').addEventListener('blur', validateFullname);
+    document.getElementById('email').addEventListener('blur', validateEmail);
+    document.getElementById('password').addEventListener('blur', validatePassword);
+    document.getElementById('confirmpassword').addEventListener('blur', validateConfirmPassword);
+    document.getElementById('role').addEventListener('change', validateRole);
+
+    // Hàm validate tổng thể form
+    function validateForm() {
+        resetErrors();
+        
+        const usernameValid = validateUsername();
+        const fullnameValid = validateFullname();
+        const emailValid = validateEmail();
+        const passwordValid = validatePassword();
+        const confirmValid = validateConfirmPassword();
+        const roleValid = validateRole();
+        
+        return usernameValid && fullnameValid && emailValid && passwordValid && confirmValid && roleValid;
+    }
+
+    // Các hàm validation cụ thể
+    function validateUsername() {
+        const username = document.getElementById('username').value.trim();
+        const errorElement = document.getElementById('usernameError');
+        
+        if (username === '') {
+            showError('usernameError', 'Tên đăng nhập không được để trống');
+            formIsValid.username = false;
+            return false;
+        }
+        
+        if (username.length < 3) {
+            showError('usernameError', 'Tên đăng nhập phải có ít nhất 3 ký tự');
+            formIsValid.username = false;
+            return false;
+        }
+        
+        if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+            showError('usernameError', 'Tên đăng nhập chỉ được chứa chữ cái, số và dấu gạch dưới');
+            formIsValid.username = false;
+            return false;
+        }
+        
+        // Kiểm tra username tồn tại (AJAX)
+        checkUsernameExists(username);
+        
+        hideError('usernameError');
+        formIsValid.username = true;
+        return true;
+    }
+
+    function validateFullname() {
+        const fullname = document.getElementById('fullname').value.trim();
+        
+        if (fullname === '') {
+            showError('fullnameError', 'Họ và tên không được để trống');
+            formIsValid.fullname = false;
+            return false;
+        }
+        
+        if (fullname.length < 2) {
+            showError('fullnameError', 'Họ và tên phải có ít nhất 2 ký tự');
+            formIsValid.fullname = false;
+            return false;
+        }
+        
+        hideError('fullnameError');
+        formIsValid.fullname = true;
+        return true;
+    }
+
+    function validateEmail() {
+        const email = document.getElementById('email').value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        
+        if (email === '') {
+            showError('emailError', 'Email không được để trống');
+            formIsValid.email = false;
+            return false;
+        }
+        
+        if (!emailRegex.test(email)) {
+            showError('emailError', 'Email không hợp lệ');
+            formIsValid.email = false;
+            return false;
+        }
+        
+        // Kiểm tra email tồn tại (AJAX)
+        checkEmailExists(email);
+        
+        hideError('emailError');
+        formIsValid.email = true;
+        return true;
+    }
+
+    function validatePassword() {
+        const password = document.getElementById('password').value;
+        
+        if (password === '') {
+            showError('passwordError', 'Mật khẩu không được để trống');
+            formIsValid.password = false;
+            return false;
+        }
+        
+        if (password.length < 6) {
+            showError('passwordError', 'Mật khẩu phải có ít nhất 6 ký tự');
+            formIsValid.password = false;
+            return false;
+        }
+        
+        if (!/(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/.test(password)) {
+            showError('passwordError', 'Mật khẩu phải chứa ít nhất 1 chữ hoa, 1 chữ thường và 1 số');
+            formIsValid.password = false;
+            return false;
+        }
+        
+        hideError('passwordError');
+        formIsValid.password = true;
+        
+        // Validate lại confirm password khi password thay đổi
+        if (document.getElementById('confirmpassword').value !== '') {
+            validateConfirmPassword();
+        }
+        
+        return true;
+    }
+
+    function validateConfirmPassword() {
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmpassword').value;
+        
+        if (confirmPassword === '') {
+            showError('confirmpasswordError', 'Vui lòng xác nhận mật khẩu');
+            formIsValid.confirmpassword = false;
+            return false;
+        }
+        
+        if (password !== confirmPassword) {
+            showError('confirmpasswordError', 'Mật khẩu xác nhận không khớp');
+            formIsValid.confirmpassword = false;
+            return false;
+        }
+        
+        hideError('confirmpasswordError');
+        formIsValid.confirmpassword = true;
+        return true;
+    }
+
+    function validateRole() {
+        const role = document.getElementById('role').value;
+        
+        if (role === '') {
+            showError('roleError', 'Vui lòng chọn vai trò');
+            formIsValid.role = false;
+            return false;
+        }
+        
+        hideError('roleError');
+        formIsValid.role = true;
+        return true;
+    }
+
+    // Hàm đăng ký người dùng
+    function registerUser() {
+        const formData = {
+            username: document.getElementById('username').value.trim(),
+            fullname: document.getElementById('fullname').value.trim(),
+            email: document.getElementById('email').value.trim(),
+            password: document.getElementById('password').value,
+            role: document.getElementById('role').value
+        };
+        
+        // Hiển thị loading
+        showLoading(true);
+        
+        // Gửi dữ liệu bằng AJAX
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '../php_c/register.php', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4) {
+                showLoading(false);
+                
+                if (xhr.status === 200) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        
+                        if (response.success) {
+                            // Đăng ký thành công
+                            showSuccess('Đăng ký thành công! Đang chuyển hướng...');
+                            setTimeout(() => {
+                                window.location.href = '../html_c/dangnhap.html';
+                            }, 2000);
+                        } else {
+                            // Đăng ký thất bại
+                            showError('registerError', response.message || 'Đăng ký thất bại!');
+                        }
+                    } catch (e) {
+                        showError('registerError', 'Lỗi xử lý dữ liệu từ server!');
+                    }
+                } else {
+                    showError('registerError', 'Lỗi kết nối server!');
+                }
+            }
+        };
+        
+        xhr.send(JSON.stringify(formData));
+    }
+
+    // Hàm kiểm tra username tồn tại
+    function checkUsernameExists(username) {
+        if (username.length < 3) return;
+        
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '../php_c/check_username.php', true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.exists) {
+                        showError('usernameError', 'Tên đăng nhập đã tồn tại');
+                        formIsValid.username = false;
+                    }
+                } catch (e) {
+                    // Bỏ qua lỗi
+                }
+            }
+        };
+        
+        xhr.send(`username=${encodeURIComponent(username)}`);
+    }
+
+    // Hàm kiểm tra email tồn tại
+    function checkEmailExists(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email)) return;
+        
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', '../php_c/check_email.php', true);
+        xhr.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+        
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                try {
+                    const response = JSON.parse(xhr.responseText);
+                    if (response.exists) {
+                        showError('emailError', 'Email đã được sử dụng');
+                        formIsValid.email = false;
+                    }
+                } catch (e) {
+                    // Bỏ qua lỗi
+                }
+            }
+        };
+        
+        xhr.send(`email=${encodeURIComponent(email)}`);
+    }
+
+    // Các hàm utility
+    function showError(elementId, message) {
+        const errorElement = document.getElementById(elementId);
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+    }
+
+    function hideError(elementId) {
+        const errorElement = document.getElementById(elementId);
+        errorElement.style.display = 'none';
+    }
+
+    function resetErrors() {
+        const errorElements = document.querySelectorAll('.error-message');
+        errorElements.forEach(element => {
+            element.style.display = 'none';
+        });
+    }
+
+    function showLoading(show) {
+        const button = document.querySelector('#registerForm button[type="submit"]');
+        if (show) {
+            button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Đang xử lý...';
+            button.disabled = true;
+        } else {
+            button.innerHTML = 'Đăng Ký';
+            button.disabled = false;
+        }
+    }
+
+    function showSuccess(message) {
+        // Tạo thông báo thành công
+        const successDiv = document.createElement('div');
+        successDiv.className = 'alert alert-success';
+        successDiv.textContent = message;
+        successDiv.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            min-width: 300px;
+        `;
+        
+        document.body.appendChild(successDiv);
+        
+        // Tự động xóa sau 3 giây
+        setTimeout(() => {
+            successDiv.remove();
+        }, 3000);
+    }
+
+    // Thêm CSS cho spinner
+    const style = document.createElement('style');
+    style.textContent = `
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+</body>
+</html>

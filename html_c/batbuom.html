@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò chơi Bắt bướm</title>
+    <style>
+        :root {
+            --primary-bg: #1f2937;
+            --sidebar-bg: #111827;
+            --card-bg: #273449;
+            --card-hover: #334155;
+            --primary-blue: #3b82f6;
+            --primary-text: white;
+            --secondary-text: #9ca3af;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--primary-text);
+            line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            background-image: url('../image_c/bg.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-attachment: fixed;
+        }
+
+        /* Overlay cho hình nền */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(31, 41, 55, 0.7);
+            z-index: -1;
+        }
+        
+        .game-container-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 900px;
+            z-index: 1;
+        }
+        
+        .game-header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+        
+        .game-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #3b82f6, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .game-header p {
+            color: var(--secondary-text);
+            font-size: 1.1rem;
+        }
+        
+        #game-container {
+            position: relative;
+            width: 100%;
+            margin: 0 auto;
+        }
+        
+        #game-frame {
+            width: 100%;
+            height: 600px;
+            border-radius: var(--border-radius);
+            background-color: rgba(17, 24, 39, 0.9);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 20px;
+            width: 100%;
+        }
+        
+        .info-card {
+            font-size: 1.2rem;
+            color: var(--primary-text);
+            background-color: rgba(39, 52, 73, 0.8);
+            padding: 12px 24px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .game-btn {
+            background-color: var(--primary-blue);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .game-btn:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        #instructions {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--secondary-text);
+            max-width: 900px;
+            background-color: rgba(39, 52, 73, 0.8);
+            padding: 20px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        #instructions h3 {
+            margin-bottom: 15px;
+            color: var(--primary-text);
+        }
+        
+        #instructions p {
+            margin-bottom: 10px;
+        }
+        
+        .instructions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .instruction-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .key {
+            background-color: #374151;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            min-width: 40px;
+            text-align: center;
+        }
+        
+        .close-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+        }
+        
+        .close-button:hover {
+            background-color: #dc2626;
+            transform: scale(1.1);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 900px) {
+            #game-frame {
+                height: 500px;
+            }
+            
+            .game-header h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 767px) {
+            #game-frame {
+                height: 400px;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .game-header h1 {
+                font-size: 2rem;
+            }
+            
+            .close-button {
+                top: 15px;
+                right: 15px;
+                width: 45px;
+                height: 45px;
+                font-size: 22px;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            #game-frame {
+                height: 350px;
+            }
+            
+            .game-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .instructions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .close-button {
+                top: 10px;
+                right: 10px;
+                width: 40px;
+                height: 40px;
+                font-size: 20px;
+            }
+        }
+        
+        @media (max-width: 479px) {
+            #game-frame {
+                height: 300px;
+            }
+            
+            .game-header h1 {
+                font-size: 1.6rem;
+            }
+            
+            .close-button {
+                top: 5px;
+                right: 5px;
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="close-button" onclick="goBack()" id="close-btn" title="Đóng trò chơi và quay lại">X</button>
+    
+    <div class="game-container-wrapper">
+        <div class="game-header">
+            <h1>Trò chơi Bắt bướm</h1>
+            <p>Điều khiển nhân vật và bắt càng nhiều bướm càng tốt!</p>
+        </div>
+        
+        <div id="game-container">
+            <iframe id="game-frame" src="../html_c/edit3.html"></iframe>
+        </div>
+        
+        <div class="game-info">
+            <div class="info-card">Bắt bướm và ghi điểm cao!</div>
+            <button class="game-btn" onclick="showInstructions()">Hướng dẫn</button>
+        </div>
+    </div>
+    
+    <div id="instructions">
+        <h3>Hướng dẫn chơi</h3>
+        <div class="instructions-grid">
+            <div class="instruction-item">
+                <div class="key">B1</div>
+                <span>Nhấn vào lá cờ xanh để bắt đầu</span>
+            </div>
+            <div class="instruction-item">
+                <div class="key">B2</div>
+                <span>Nhập tên của bạn</span>
+            </div>
+            <div class="instruction-item">
+                <div class="key">B3</div>
+                <span>Nhấn Play để chơi</span>
+            </div>
+            <div class="instruction-item">
+                <div class="key">B4</div>
+                <span>Di chuyển và bắt bướm</span>
+            </div>
+        </div>
+        <p>Bắt càng nhiều bướm càng tốt để đạt điểm cao!</p>
+        <p>Tránh các chướng ngại vật trên đường đi!</p>
+    </div>
+
+    <script>
+        // Lấy các phần tử DOM
+        const closeBtn = document.getElementById('close-btn');
+        const instructions = document.getElementById('instructions');
+        
+        // Hàm quay lại trang trước
+        function goBack() {
+            window.history.back();
+        }
+        
+        // Hàm hiển thị hướng dẫn
+        function showInstructions() {
+            instructions.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Thêm hiệu ứng cho iframe khi tải
+        window.addEventListener('load', function() {
+            const gameFrame = document.getElementById('game-frame');
+            gameFrame.style.opacity = '0';
+            setTimeout(() => {
+                gameFrame.style.transition = 'opacity 0.5s ease';
+                gameFrame.style.opacity = '1';
+            }, 300);
+        });
+    </script>
+</body>
+</html>

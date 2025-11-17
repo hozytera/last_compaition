@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tạo Đề</title>
+    <style>
+        :root {
+            --primary-bg: #1f2937;
+            --sidebar-bg: #111827;
+            --card-bg: #273449;
+            --card-hover: #334155;
+            --primary-blue: #3b82f6;
+            --primary-text: white;
+            --secondary-text: #9ca3af;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--primary-bg);
+            color: var(--primary-text);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 80px;
+            background-color: var(--sidebar-bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px 0;
+            gap: 24px;
+            flex-shrink: 0;
+            transition: var(--transition);
+            z-index: 100;
+        }
+
+        .sidebar .icon {
+            color: var(--secondary-text);
+            width: 50px;
+            height: 50px;
+            border-radius: var(--border-radius);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 24px;
+            transition: var(--transition);
+            text-decoration: none;
+        }
+
+        .sidebar .icon:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--primary-blue);
+        }
+
+        .sidebar .icon.active {
+            background-color: rgba(59, 130, 246, 0.15);
+            color: var(--primary-blue);
+            font-weight: bold;
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+
+        /* Mobile menu button */
+        .mobile-menu-btn {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 101;
+            background: var(--sidebar-bg);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--border-radius);
+            font-size: 20px;
+            cursor: pointer;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Main content với background image */
+        .main {
+            flex: 1;
+            padding: 24px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            overflow-y: auto;
+            transition: var(--transition);
+            background-image: url('../image_c/bg.jpg');
+            background-size: cover;
+            background-repeat: no-repeat;
+            background-position: center;
+            position: relative;
+        }
+
+        /* Overlay  */
+        .main::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(31, 41, 55, 0.7);
+            z-index: 0;
+        }
+
+        /* Đ nội dung nằm trên overlay */
+        .main > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+
+        .header .title {
+            font-weight: 600;
+            font-size: 22px;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .header .actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-left: auto;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+        }
+
+        .user-info:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+
+        .avatar {
+            background: linear-gradient(135deg, #14b8a6, #0d9488);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .user-name {
+            display: flex;
+            flex-direction: column;
+            font-size: 14px;
+            color: var(--secondary-text);
+        }
+
+        .user-name strong {
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Grid main buttons */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #273449, #1e293b);
+            border-radius: var(--border-radius);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 32px 20px;
+            gap: 16px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            min-height: 180px;
+            justify-content: center;
+            text-decoration: none;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            border-color: rgba(59, 130, 246, 0.3);
+            background: linear-gradient(145deg, #334155, #273449);
+        }
+
+        .card svg {
+            width: 48px;
+            height: 48px;
+            fill: #60a5fa;
+            transition: var(--transition);
+        }
+
+        .card:hover svg {
+            fill: white;
+            transform: scale(1.1);
+        }
+
+        .card span {
+            color: #e5e7eb;
+            font-weight: 600;
+            font-size: 18px;
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .card:hover span {
+            color: white;
+        }
+
+        /* Notification bell icon */
+        .bell-icon {
+            width: 50px; 
+            height: 50px;
+            fill: var(--secondary-text);
+            cursor: pointer;
+            transition: var(--transition);
+            padding: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .bell-icon:hover {
+            fill: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* User sidebar */
+        .user-sidebar {
+            position: fixed;
+            top: 0;
+            right: -300px;
+            width: 280px;
+            height: 100%;
+            background-color: var(--sidebar-bg);
+            transition: var(--transition);
+            z-index: 200;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.2);
+            overflow-y: auto;
+        }
+
+        .user-sidebar.active {
+            right: 0;
+        }
+
+        .user-sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .user-sidebar-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .close-user-sidebar {
+            background: none;
+            border: none;
+            color: var(--secondary-text);
+            font-size: 20px;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+        }
+
+        .close-user-sidebar:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .user-sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .user-sidebar-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--secondary-text);
+            text-decoration: none;
+        }
+
+        .user-sidebar-item:hover {
+            background-color: rgba(59, 130, 246, 0.1);
+            color: var(--primary-blue);
+        }
+
+        .user-sidebar-item svg {
+            width: 20px;
+            height: 20px;
+            fill: currentColor;
+        }
+
+        /* Các liên kết trong user-sidebar */
+        .user-sidebar-item a {
+            color: inherit;
+            text-decoration: none;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-sidebar-item a:visited,
+        .user-sidebar-item a:active,
+        .user-sidebar-item a:focus {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .user-sidebar-item:hover a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* Các liên kết trong grid */
+        .card a {
+            color: inherit;
+            text-decoration: none;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .card a:visited,
+        .card a:active,
+        .card a:focus {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .card:hover a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .user-sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 199;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+        }
+
+        .user-sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* ========== auto chỉnh size ========== */
+
+        /* Large Desktop (1200px+) */
+        @media (min-width: 1200px) {
+            .grid {
+                grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            }
+        }
+
+        /* Medium Desktop (992px - 1199px) */
+        @media (max-width: 1199px) {
+            .grid {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+        }
+
+        /* Small Desktop (768px - 991px) */
+        @media (max-width: 991px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .main {
+                padding: 20px 24px;
+            }
+            
+            .grid {
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            }
+            
+            .header .actions {
+                gap: 8px;
+            }
+        }
+
+        /* Tablet (576px - 767px) */
+        @media (max-width: 767px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .mobile-menu-btn {
+                display: flex;
+            }
+            
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: -100%;
+                height: 100%;
+                width: 80px;
+                transition: left 0.3s ease;
+                padding-top: 70px;
+            }
+            
+            .sidebar.active {
+                left: 0;
+            }
+            
+            .main {
+                width: 100%;
+                padding: 70px 20px 20px;
+            }
+            
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .card {
+                padding: 24px 16px;
+                min-height: 160px;
+            }
+            
+            .card svg {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .card span {
+                font-size: 16px;
+            }
+            
+            .user-sidebar {
+                width: 260px;
+            }
+        }
+
+        /* Large Mobile (480px - 575px) */
+        @media (max-width: 575px) {
+            .grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .header .actions {
+                flex-wrap: wrap;
+                gap: 8px;
+                justify-content: center;
+            }
+        }
+
+        /* Small Mobile (320px - 479px) */
+        @media (max-width: 479px) {
+            .main {
+                padding: 70px 16px 16px;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            
+            .header .title {
+                font-size: 24px;
+            }
+            
+            .bell-icon {
+                display: none;
+            }
+            
+            .user-sidebar {
+                width: 100%;
+                right: -100%;
+            }
+        }
+
+        /* Extra Small Mobile (< 320px) */
+        @media (max-width: 319px) {
+            .main {
+                padding: 70px 12px 12px;
+            }
+            
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+            
+            .card {
+                padding: 20px 12px;
+                min-height: 140px;
+            }
+            
+            .card svg {
+                width: 36px;
+                height: 36px;
+            }
+            
+            .card span {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile menu button -->
+    <button class="mobile-menu-btn" id="mobileMenuBtn">☰</button>
+
+    <div class="container">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <!-- Icons as placeholders -->
+            <a href="../html_c/indexgv.html" class="icon" title="Trang chủ" data-target="trang-chu">🏠</a>
+            <a href="../html_c/baitapgv.html" class="icon active" title="Tạo đề" data-target="tao-de">📝</a>
+            <a href="#" class="icon" title="Thư mục" data-target="thu-muc">📁</a>
+            <a href="../html_c/tailieu1.html" class="icon" title="thư viện" data-target="thu-vien">📚</a>
+            <a href="#" class="icon" title="đề tham khảo" data-target="de-tham-khao">📖</a>
+            <a href="../html_c/gamegv.html" class="icon" title="trò chơi" data-target="tro-choi">🎮</a>
+            <a href="../html_c/laptrinhgv.html" class="icon" title="lập trình" data-target="lap-trinh">💻</a>
+        </nav>
+
+        <!-- User sidebar -->
+        <div class="user-sidebar" id="userSidebar">
+            <div class="user-sidebar-header">
+                <h3>Tài khoản</h3>
+                <button class="close-user-sidebar" id="closeUserSidebar">×</button>
+            </div>
+            <div class="user-sidebar-menu">
+                <a href="../html_c/dangxuat.html" class="user-sidebar-item" id="loginOption">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10,17V14H3V10H10V7L15,12L10,17M10,2H19A2,2 0 0,1 21,4V20A2,2 0 0,1 19,22H10A2,2 0 0,1 8,20V18H10V20H19V4H10V6H8V4A2,2 0 0,1 10,2Z" />
+                    </svg>
+                    <span>Đăng xuất</span>
+                </a>
+                <div class="user-sidebar-item" id="settingsOption">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.22,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.22,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.68 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z" />
+                    </svg>
+                    <span>Chỉnh màn hình</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- User sidebar overlay -->
+        <div class="user-sidebar-overlay" id="userSidebarOverlay"></div>
+
+        <!-- Main content -->
+        <main class="main">
+            <header class="header">
+                <div class="title">Tạo Đề</div>
+                <div class="actions">
+                    <svg class="bell-icon" viewBox="0 0 24 24"><path d="M12 24c1.104 0 2-.896 2-2H10c0 1.104.896 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V6a1.5 1.5 0 10-3 0v.68C7.63 7.36 6 9.92 6 13v5l-2 2v1h16v-1l-2-2z"/></svg>
+                    <div class="user-info" id="userInfo">
+                        <div class="avatar">?</div>
+                        <div class="user-name">
+                            <strong>?</strong>
+                            <small>TEACHER</small>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <section class="grid">
+                <a href="../html_c/java.html" class="card" title="TRẮC NGHIỆMabcd" data-target="trac-nghiem">
+                    <!-- Icon cho trắc nghiệm ABCD -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9,7H7V9H9V7M13,7H11V9H13V7M17,7H15V9H17V7M9,11H7V13H9V11M13,11H11V13H13V11M17,11H15V13H17V11M9,15H7V17H9V15M13,15H11V17H13V15M17,15H15V17H17V15M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z" />
+                    </svg>
+                    <span>TRẮC NGHIỆM ABCD</span>
+                </a>
+                <!--                                                                                                     -->
+                <a href="../html_c/ds.html" class="card" title="TRẮC NGHIỆM ĐS" data-target="trac-nghiem-ds">
+                    <!-- Icon cho trắc nghiệm Đúng/Sai -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z" />
+                        <path d="M21,17L9,29L3.5,23.5L4.91,22.09L9,26.17L19.59,15.59L21,17Z" />
+                    </svg>
+                    <span>TRẮC NGHIỆM ĐS</span>
+                </a>
+                <!--                                                                                                     -->
+                <a href="../html_c/tln.html" class="card" title="tln" data-target="tln">
+                    <!-- Icon cho trả lời ngắn -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M5,7H19V9H5V7M5,11H19V13H5V11M5,15H13V17H5V15M15,15H19V17H15V15Z" />
+                    </svg>
+                    <span>TRẢ LỜI NGẮN</span>
+                </a>
+                <!--                                                                                                     -->
+                <a href="../html_c/dethi.html" class="card" title="đề thi" data-target="de-thi">
+                    <!-- Icon cho đề thi tổng hợp -->
+                    <svg viewBox="0 0 24 24">
+                        <path d="M13,9H18.5L13,3.5V9M6,2H14L20,8V20A2,2 0 0,1 18,22H6C4.89,22 4,21.1 4,20V4C4,2.89 4.89,2 6,2M15,18V16H6V18H15M18,14V12H6V14H18Z" />
+                    </svg>
+                    <span>ĐỀ THI TỔNG HỢP</span>
+                </a>
+                <!--                                                                                                     -->
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobileMenuBtn').addEventListener('click', function() {
+            document.getElementById('sidebar').classList.toggle('active');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const menuBtn = document.getElementById('mobileMenuBtn');
+            
+            if (window.innerWidth <= 767 && 
+                !sidebar.contains(event.target) && 
+                !menuBtn.contains(event.target) && 
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Update layout on window resize
+        window.addEventListener('resize', function() {
+            const sidebar = document.getElementById('sidebar');
+            
+            // Auto-close sidebar when switching to desktop view
+            if (window.innerWidth > 767 && sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // User sidebar functionality
+        const userInfo = document.getElementById('userInfo');
+        const userSidebar = document.getElementById('userSidebar');
+        const closeUserSidebar = document.getElementById('closeUserSidebar');
+        const userSidebarOverlay = document.getElementById('userSidebarOverlay');
+
+        // mở user sidebar
+        userInfo.addEventListener('click', function() {
+            userSidebar.classList.add('active');
+            userSidebarOverlay.classList.add('active');
+        });
+
+        // đóng user sidebar
+        closeUserSidebar.addEventListener('click', function() {
+            userSidebar.classList.remove('active');
+            userSidebarOverlay.classList.remove('active');
+        });
+
+        // đóng user sidebar khi clicking on overlay
+        userSidebarOverlay.addEventListener('click', function() {
+            userSidebar.classList.remove('active');
+            userSidebarOverlay.classList.remove('active');
+        });
+
+        // Đóng user sidebar khi click vào các mục menu
+        document.querySelectorAll('.user-sidebar-item').forEach(item => {
+            item.addEventListener('click', function() {
+                userSidebar.classList.remove('active');
+                userSidebarOverlay.classList.remove('active');
+            });
+        });
+
+        // Highlight icon in sidebar when clicking on grid items
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('click', function() {
+                const target = this.getAttribute('data-target');
+                
+                // Remove active class from all icons
+                document.querySelectorAll('.sidebar .icon').forEach(icon => {
+                    icon.classList.remove('active');
+                });
+                
+                // Add active class to the corresponding icon
+                const correspondingIcon = document.querySelector(`.sidebar .icon[data-target="${target}"]`);
+                if (correspondingIcon) {
+                    correspondingIcon.classList.add('active');
+                }
+            });
+        });
+
+        // Highlight icon in sidebar when clicking on sidebar icons
+        document.querySelectorAll('.sidebar .icon').forEach(icon => {
+            icon.addEventListener('click', function() {
+                // Remove active class from all icons
+                document.querySelectorAll('.sidebar .icon').forEach(icon => {
+                    icon.classList.remove('active');
+                });
+                
+                // Add active class to the clicked icon
+                this.classList.add('active');
+            });
+        });
+
+        // Function to update user info from database
+        function updateUserInfo() {
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', '../php_c/get_user_info.php', true);
+            
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        
+                        if (response.success) {
+                            const user = response.user;
+                            
+                            // Update user information in the header - hiển thị username đầy đủ và chữ cái đầu trong avatar
+                            document.querySelector('.user-name strong').textContent = user.username;
+                            document.querySelector('.user-name small').textContent = user.role;
+                            document.querySelector('.avatar').textContent = user.firstLetter;
+                            
+                            // Update user sidebar menu based on login status
+                            updateUserSidebar(true);
+                        } else {
+                            // User not logged in
+                            document.querySelector('.user-name strong').textContent = '?';
+                            document.querySelector('.user-name small').textContent = 'TEACHER';
+                            document.querySelector('.avatar').textContent = '?';
+                            updateUserSidebar(false);
+                        }
+                    } catch (e) {
+                        console.error('Error updating user info:', e);
+                        document.querySelector('.user-name strong').textContent = '?';
+                        document.querySelector('.user-name small').textContent = 'TEACHER';
+                        document.querySelector('.avatar').textContent = '?';
+                        updateUserSidebar(false);
+                    }
+                }
+            };
+            
+            xhr.send();
+        }
+
+        // Function to update user sidebar based on login status
+        function updateUserSidebar(isLoggedIn) {
+            const loginOption = document.getElementById('loginOption');
+            const registerOption = document.getElementById('registerOption');
+            
+            if (isLoggedIn) {
+                // User is logged in - show logout option
+                loginOption.innerHTML = `
+                    <svg viewBox="0 0 24 24">
+                        <path d="M17,7L15.59,8.41L18.17,11H8V13H18.17L15.59,15.58L17,17L22,12M4,5H12V3H4C2.9,3 2,3.9 2,5V19A2,2 0 0,0 4,21H12V19H4V5Z"/>
+                    </svg>
+                    <span>Đăng xuất</span>
+                `;
+                loginOption.onclick = function() { logoutUser(); };
+                
+                if (registerOption) {
+                    registerOption.style.display = 'none';
+                }
+            } else {
+                // User is not logged in - show login/register options
+                loginOption.innerHTML = `
+                    <svg viewBox="0 0 24 24">
+                        <path d="M10,17V14H3V10H10V7L15,12L10,17M10,2H19A2,2 0 0,1 21,4V20A2,2 0 0,1 19,22H10A2,2 0 0,1 8,20V18H10V20H19V4H10V6H8V4A2,2 0 0,1 10,2Z"/>
+                    </svg>
+                    <span>Đăng nhập</span>
+                `;
+                loginOption.onclick = null;
+                loginOption.href = '../html_c/dangnhap.html';
+                
+                if (registerOption) {
+                    registerOption.style.display = 'flex';
+                    registerOption.href = '../html_c/dangky.html';
+                }
+            }
+        }
+
+        // Function to handle user logout
+        function logoutUser() {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '../php_c/logout.php', true);
+            
+            xhr.onreadystatechange = function() {
+                if (xhr.readyState === 4 && xhr.status === 200) {
+                    // Reload the page to reflect logout status
+                    window.location.reload();
+                }
+            };
+            
+            xhr.send();
+        }
+
+        // Update user info when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            updateUserInfo();
+        });
+    </script>
+</body>
+</html>
